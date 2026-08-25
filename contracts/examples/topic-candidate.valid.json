@@ -1,0 +1,24 @@
+{
+  "id": "topic-county-ai-restart",
+  "title": "县城重启人生：被裁程序员回乡做AI助农",
+  "audience": "25—40岁返乡与职场人群",
+  "core_emotion": "失序后的掌控感",
+  "saturation": "medium",
+  "positive_evidence": [
+    {
+      "source_platform": "short-video",
+      "source_title": "返乡生活热点聚合",
+      "summary": "返乡重新开始相关评论情绪连续两周上升",
+      "source_url": "https://example.com/trends/county-return",
+      "collected_at": "2026-08-25T08:00:00+08:00"
+    }
+  ],
+  "negative_evidence": [
+    {
+      "source_platform": "drama-ranking",
+      "source_title": "乡村创业题材供给分析",
+      "summary": "同类作品的家庭阻力桥段趋同，存在套路化风险",
+      "collected_at": "2026-08-25T08:10:00+08:00"
+    }
+  ]
+}
