@@ -1,0 +1,26 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { App } from './App'
+
+describe('application routes', () => {
+  it('renders the topic decision workspace at /topics', () => {
+    render(<App initialPath="/topics" />)
+
+    expect(screen.getByRole('heading', { name: '选题决策' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '候选选题' })).toBeInTheDocument()
+  })
+
+  it('renders the material library workspace at /materials', () => {
+    render(<App initialPath="/materials" />)
+
+    expect(screen.getByRole('heading', { name: '素材库' })).toBeInTheDocument()
+    expect(screen.getByText('素材列表')).toBeInTheDocument()
+  })
+
+  it('renders a not-found page for unknown routes', () => {
+    render(<App initialPath="/unknown" />)
+
+    expect(screen.getByRole('heading', { name: '页面不存在' })).toBeInTheDocument()
+  })
+})
