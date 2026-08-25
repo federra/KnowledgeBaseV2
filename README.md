@@ -32,9 +32,48 @@ Docs/       产品、架构、数据库和交互文档
 
 ## 本地启动
 
-1. 复制环境变量：`cp .env.example .env`
-2. 后端：进入 `backend/`，创建 Python 3.11+ 虚拟环境并安装开发依赖，然后执行 `uvicorn app.main:app --reload`
-3. 前端：进入 `frontend/`，执行 `pnpm install` 和 `pnpm dev`
-4. PostgreSQL：执行 `docker compose -f infra/compose/docker-compose.yml up postgres`
+环境要求：Python 3.11+、Node.js 20.19+、pnpm 11；运行完整服务需要 Docker Compose。
 
-完整命令和验证方式将在各子目录建立后同步补充。协作规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+```bash
+cp .env.example .env
+
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/uvicorn app.main:app --reload --env-file ../.env
+
+cd ../frontend
+pnpm install
+pnpm dev
+```
+
+前端默认地址为 `http://localhost:5173`，后端健康检查为 `http://localhost:8000/api/health`。需要 PostgreSQL 时执行：
+
+```bash
+docker compose -f infra/compose/docker-compose.yml up postgres
+```
+
+也可以一次启动完整容器环境：
+
+```bash
+docker compose -f infra/compose/docker-compose.yml up --build
+```
+
+## 验证
+
+```bash
+cd backend
+.venv/bin/python -m pytest -q
+.venv/bin/python -m ruff check app tests ../scripts
+.venv/bin/python -m mypy app ../scripts
+
+cd ../frontend
+pnpm test --run
+pnpm typecheck
+pnpm build
+
+cd ..
+backend/.venv/bin/python -m scripts.validate_contracts
+```
+
+数据库 Migration 规则见 [database/README.md](database/README.md)，协作规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。现有单文件 Demo 只作为交互参考，正式功能在 `frontend/` 中继续开发。

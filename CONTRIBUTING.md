@@ -22,3 +22,5 @@
 ## Pull Request
 
 PR 必须说明影响的业务模块、API 或 JSON Schema 变化、数据库迁移变化和验证命令结果。共享层、数据库、契约或基础设施变化必须由维护者评审。
+
+合并门槛：受影响测试通过、Ruff/Mypy 或 TypeScript 检查通过、前端生产构建通过、契约示例通过 `scripts.validate_contracts`。修改容器配置时同时运行 Compose 配置校验；本机未安装 Docker 时，需要依赖 CI 完成这一项。
