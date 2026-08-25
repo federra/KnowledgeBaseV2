@@ -244,7 +244,7 @@ git commit -m "chore: establish database migration authority"
 
 **Files:**
 - Create: `frontend/package.json`
-- Create: `frontend/package-lock.json`
+- Create: `frontend/pnpm-lock.yaml`
 - Create: `frontend/tsconfig.json`
 - Create: `frontend/tsconfig.node.json`
 - Create: `frontend/vite.config.ts`
@@ -300,7 +300,7 @@ it('renders a not-found page for unknown routes', () => {
 
 - [ ] **Step 3: 确认测试因 App 不存在而失败**
 
-Run: `cd frontend && npm test -- --run`
+Run: `cd frontend && pnpm test --run`
 
 Expected: FAIL，原因是无法导入 `App` 或页面尚不存在。
 
@@ -310,7 +310,7 @@ Expected: FAIL，原因是无法导入 `App` 或页面尚不存在。
 
 - [ ] **Step 5: 写页面状态失败测试并实现状态组件**
 
-分别断言加载状态显示“正在加载”、空状态显示“暂无数据”、失败状态显示传入错误信息、成功状态渲染子内容；先运行 `npm test -- --run ModuleState` 确认导入失败，再实现带判别联合类型的 `ModuleState` 使四个测试通过。
+分别断言加载状态显示“正在加载”、空状态显示“暂无数据”、失败状态显示传入错误信息、成功状态渲染子内容；先运行 `pnpm test --run ModuleState` 确认导入失败，再实现带判别联合类型的 `ModuleState` 使四个测试通过。
 
 - [ ] **Step 6: 实现响应式视觉基础**
 
@@ -318,7 +318,7 @@ Expected: FAIL，原因是无法导入 `App` 或页面尚不存在。
 
 - [ ] **Step 7: 运行前端测试、类型检查和构建并提交**
 
-Run: `cd frontend && npm test -- --run && npm run typecheck && npm run build`
+Run: `cd frontend && pnpm test --run && pnpm typecheck && pnpm build`
 
 Expected: 全部退出码为 `0`，`frontend/dist/` 生成生产构建。
 
@@ -407,7 +407,7 @@ git commit -m "feat: add shared model output contracts"
 
 - [ ] **Step 3: 创建 CI Workflow**
 
-Frontend Job 执行 `npm ci`、测试、类型检查、构建；Backend Job 安装开发依赖并执行 pytest、Ruff、Mypy；Contract Job执行契约验证；不包含发布或生产凭证。
+Frontend Job 执行 `pnpm install --frozen-lockfile`、测试、类型检查、构建；Backend Job 安装开发依赖并执行 pytest、Ruff、Mypy；Contract Job执行契约验证；不包含发布或生产凭证。
 
 - [ ] **Step 4: 写部署与 E2E 边界说明**
 
@@ -446,7 +446,7 @@ Expected: 全部退出码为 `0`，pytest 无失败。
 
 - [ ] **Step 3: 运行全量前端验证**
 
-Run: `cd frontend && npm test -- --run && npm run typecheck && npm run build`
+Run: `cd frontend && pnpm test --run && pnpm typecheck && pnpm build`
 
 Expected: 全部退出码为 `0`，生产构建成功。
 
