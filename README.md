@@ -44,7 +44,7 @@ python3 -m venv .venv
 
 cd ../frontend
 pnpm install
-pnpm dev
+VITE_API_BASE_URL=http://localhost:8000/api/v1 pnpm dev
 ```
 
 前端默认地址为 `http://localhost:5173`，后端健康检查为 `http://localhost:8000/api/health`。需要 PostgreSQL 时执行：
@@ -69,11 +69,13 @@ cd backend
 
 cd ../frontend
 pnpm test --run
+pnpm lint
 pnpm typecheck
 pnpm build
 
 cd ..
 backend/.venv/bin/python -m scripts.validate_contracts
+backend/.venv/bin/python -m scripts.export_openapi --check
 ```
 
 数据库 Migration 规则见 [database/README.md](database/README.md)，协作规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。现有单文件 Demo 只作为交互参考，正式功能在 `frontend/` 中继续开发。

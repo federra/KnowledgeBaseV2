@@ -4,18 +4,18 @@ import { describe, expect, it } from 'vitest'
 import { App } from './App'
 
 describe('application routes', () => {
-  it('renders the topic decision workspace at /topics', () => {
+  it('renders the topic decision workspace at /topics', async () => {
     render(<App initialPath="/topics" />)
 
     expect(screen.getByRole('heading', { name: '选题决策' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: '候选选题' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: '候选选题' })).toBeInTheDocument()
   })
 
-  it('renders the material library workspace at /materials', () => {
+  it('renders the material library workspace at /materials', async () => {
     render(<App initialPath="/materials" />)
 
     expect(screen.getByRole('heading', { name: '素材库' })).toBeInTheDocument()
-    expect(screen.getByText('素材列表')).toBeInTheDocument()
+    expect(await screen.findByText('素材列表')).toBeInTheDocument()
   })
 
   it('renders a not-found page for unknown routes', () => {

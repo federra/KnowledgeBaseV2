@@ -23,6 +23,7 @@ jobs:
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm test --run
+      - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm build
 
@@ -50,8 +51,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install "jsonschema>=4.23,<5"
+      - run: pip install -e "./backend[dev]"
       - run: python -m scripts.validate_contracts
+      - run: python -m scripts.export_openapi --check
 
   integration:
     runs-on: ubuntu-latest
@@ -67,3 +69,5 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: DATABASE_URL=sqlite+pysqlite:///./framework-check.db python -m alembic upgrade head
       - run: python -c "from app.main import app; assert app.openapi()['info']['title'] == 'AI Content Knowledge Base API'"
+      - run: cp .env.example .env && docker compose -f infra/compose/docker-compose.yml config
+        working-directory: .

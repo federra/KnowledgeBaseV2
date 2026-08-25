@@ -7,6 +7,8 @@ WORKDIR /app
 
 COPY backend/pyproject.toml ./pyproject.toml
 COPY backend/app ./app
+COPY backend/alembic.ini ./alembic.ini
+COPY backend/alembic ./alembic
 
 RUN pip install --no-cache-dir .
 

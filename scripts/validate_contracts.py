@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import SchemaError
 
 CONTRACT_PAIRS = (
@@ -29,7 +29,7 @@ def validate_contracts(root: Path) -> list[str]:
             errors.append(f"{schema_path}: {schema_error}")
             continue
 
-        validator = Draft202012Validator(schema)
+        validator = Draft202012Validator(schema, format_checker=FormatChecker())
         for validation_error in sorted(
             validator.iter_errors(example), key=lambda item: list(item.path)
         ):

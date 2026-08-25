@@ -1,3 +1,9 @@
+import {
+  loadModuleOverview,
+  type FetchClient,
+  type ModuleService,
+} from '../../shared/services/module-service'
+
 export interface TopicCandidate {
   id: string
   title: string
@@ -7,7 +13,12 @@ export interface TopicCandidate {
   signal: string
 }
 
-export const topicCandidates: TopicCandidate[] = [
+export interface TopicWorkspaceData {
+  candidates: TopicCandidate[]
+  selectedId: string | null
+}
+
+const topicCandidates: TopicCandidate[] = [
   {
     id: 'topic-001',
     title: '县城重启人生：被裁程序员回乡做AI助农',
@@ -33,3 +44,23 @@ export const topicCandidates: TopicCandidate[] = [
     signal: '夜经济话题稳定，真实职业细节容易形成讨论',
   },
 ]
+
+export function createTopicService(
+  apiBaseUrl = '',
+  fetcher: FetchClient = fetch,
+): ModuleService<TopicWorkspaceData> {
+  return {
+    async load() {
+      if (apiBaseUrl) {
+        await loadModuleOverview(apiBaseUrl, 'topics', 'topic-decision', fetcher)
+      }
+
+      return {
+        candidates: [...topicCandidates],
+        selectedId: topicCandidates[0]?.id ?? null,
+      }
+    },
+  }
+}
+
+export const topicService = createTopicService(import.meta.env.VITE_API_BASE_URL ?? '')

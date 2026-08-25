@@ -1,8 +1,44 @@
-import { topicCandidates } from './topic-service'
+import { useEffect, useState } from 'react'
+
+import { ModuleState } from '../../shared/components/ModuleState'
+import type { ModuleService } from '../../shared/services/module-service'
+import {
+  topicService,
+  type TopicWorkspaceData,
+} from './topic-service'
 import styles from './topic-decision.module.css'
 
-export function TopicDecisionPage() {
-  const selected = topicCandidates[0]
+type TopicDecisionPageProps = {
+  service?: ModuleService<TopicWorkspaceData>
+}
+
+type PageState =
+  | { status: 'loading' }
+  | { status: 'success'; data: TopicWorkspaceData }
+  | { status: 'empty' }
+  | { status: 'error'; message: string }
+
+export function TopicDecisionPage({ service = topicService }: TopicDecisionPageProps) {
+  const [state, setState] = useState<PageState>({ status: 'loading' })
+
+  useEffect(() => {
+    let active = true
+
+    service.load().then((data) => {
+      if (!active) return
+      setState(data.candidates.length > 0 ? { status: 'success', data } : { status: 'empty' })
+    }).catch((error: unknown) => {
+      if (!active) return
+      setState({
+        status: 'error',
+        message: error instanceof Error ? error.message : '选题加载失败',
+      })
+    })
+
+    return () => {
+      active = false
+    }
+  }, [service])
 
   return (
     <section>
@@ -23,15 +59,28 @@ export function TopicDecisionPage() {
         <span>结构化评估</span><b>→</b><span>人工筛选</span>
       </div>
 
-      <div className={styles.layout}>
+      {state.status === 'loading' && <ModuleState status="loading" />}
+      {state.status === 'empty' && <ModuleState status="empty" />}
+      {state.status === 'error' && <ModuleState status="error" message={state.message} />}
+      {state.status === 'success' && <TopicWorkspace data={state.data} />}
+    </section>
+  )
+}
+
+function TopicWorkspace({ data }: { data: TopicWorkspaceData }) {
+  const selected = data.candidates.find((candidate) => candidate.id === data.selectedId)
+    ?? data.candidates[0]
+
+  return (
+    <div className={styles.layout}>
         <section className={`${styles.candidatePanel} surface`}>
           <div className={styles.sectionHeading}>
             <div><p>今日生成 · 08:30</p><h2>候选选题</h2></div>
-            <span>{topicCandidates.length} 个</span>
+            <span>{data.candidates.length} 个</span>
           </div>
           <div className={styles.candidateList}>
-            {topicCandidates.map((candidate, index) => (
-              <article className={index === 0 ? styles.selectedCandidate : styles.candidate} key={candidate.id}>
+            {data.candidates.map((candidate, index) => (
+              <article className={candidate.id === selected.id ? styles.selectedCandidate : styles.candidate} key={candidate.id}>
                 <div className={styles.candidateTopline}>
                   <span>0{index + 1}</span><span>饱和度 {candidate.saturation}</span>
                 </div>
@@ -71,7 +120,6 @@ export function TopicDecisionPage() {
             <button className="primary-button" type="button">打开对话</button>
           </div>
         </section>
-      </div>
-    </section>
+    </div>
   )
 }
