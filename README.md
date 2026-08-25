@@ -44,7 +44,7 @@ python3 -m venv .venv
 
 cd ../frontend
 pnpm install
-VITE_API_BASE_URL=http://localhost:8000/api/v1 pnpm dev
+VITE_API_BASE_URL=/api/v1 pnpm dev
 ```
 
 前端默认地址为 `http://localhost:5173`，后端健康检查为 `http://localhost:8000/api/health`。需要 PostgreSQL 时执行：
