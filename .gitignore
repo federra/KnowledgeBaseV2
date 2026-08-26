@@ -26,9 +26,13 @@ node_modules/
 frontend/node_modules/
 frontend/dist/
 frontend/coverage/
+frontend/.vite/
 frontend/*.tsbuildinfo
 frontend/vite.config.js
 frontend/vite.config.d.ts
 
 postgres-data/
 *.log
+
+backend/.ai-settings.local.json*
+backend/.cache/
