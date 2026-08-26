@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 const navigation = [
   { to: '/topics', label: '选题决策', number: '01' },
   { to: '/materials', label: '素材库', number: '02' },
+  { to: '/settings/ai', label: '系统设置', number: '03' },
 ]
 
 export function AppShell() {

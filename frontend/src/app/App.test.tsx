@@ -18,6 +18,12 @@ describe('application routes', () => {
     expect(await screen.findByText('素材列表')).toBeInTheDocument()
   })
 
+  it('renders AI model settings at /settings/ai', () => {
+    render(<App initialPath="/settings/ai" />)
+
+    expect(screen.getByRole('heading', { name: 'AI 模型配置' })).toBeInTheDocument()
+  })
+
   it('renders a not-found page for unknown routes', () => {
     render(<App initialPath="/unknown" />)
 
