@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": [
     "draft_id", "title", "audience", "primary_emotion", "secondary_emotion",
-    "mother_theme", "protagonist_identity", "current_conflict", "counter_action",
+    "mother_theme", "narrative_mechanism", "protagonist_identity", "current_conflict", "counter_action",
     "long_track", "evidence_record_ids"
   ],
   "properties": {
@@ -18,6 +18,7 @@
       "anyOf": [{ "$ref": "#/$defs/emotion" }, { "type": "null" }]
     },
     "mother_theme": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "narrative_mechanism": { "type": "string", "minLength": 1, "maxLength": 160 },
     "protagonist_identity": { "type": "string", "minLength": 1, "maxLength": 160 },
     "current_conflict": { "type": "string", "minLength": 1, "maxLength": 240 },
     "counter_action": { "type": "string", "minLength": 1, "maxLength": 240 },

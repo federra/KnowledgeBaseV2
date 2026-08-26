@@ -92,3 +92,48 @@ class TopicSignalAnalysis(BaseModel):
     narrative_mechanism: str = Field(min_length=1, max_length=160)
     reasoning: str = Field(min_length=1, max_length=500)
     evidence_record_ids: list[str] = Field(min_length=1)
+
+
+class TopicCandidateDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    draft_id: str = Field(pattern=r"^draft-[a-z0-9-]+$")
+    title: str = Field(min_length=1, max_length=120)
+    audience: str = Field(min_length=1, max_length=120)
+    primary_emotion: Emotion
+    secondary_emotion: Emotion | None
+    mother_theme: str = Field(min_length=1, max_length=80)
+    narrative_mechanism: str = Field(min_length=1, max_length=160)
+    protagonist_identity: str = Field(min_length=1, max_length=160)
+    current_conflict: str = Field(min_length=1, max_length=240)
+    counter_action: str = Field(min_length=1, max_length=240)
+    long_track: str = Field(min_length=1, max_length=240)
+    evidence_record_ids: list[str] = Field(min_length=2)
+
+
+class SignalSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    key: str
+    audience: str
+    primary_emotion: Emotion
+    mother_theme: str
+    raw_social_points: float = Field(ge=0)
+    raw_content_points: float = Field(ge=0)
+    social_heat: int = Field(ge=0, le=100)
+    content_heat: int = Field(ge=0, le=100)
+    sample_count: int = Field(ge=1)
+    evidence_record_ids: list[str] = Field(min_length=1)
+
+
+class SaturationResult(BaseModel):
+    board_coverage: float = Field(ge=0, le=1)
+    rank_pressure: float = Field(ge=0, le=1)
+    score: int = Field(ge=0, le=100)
+    level: Literal["low", "medium", "high"]
+
+
+class FutureWindowResult(BaseModel):
+    label: Literal["证据不足", "未来4～8周", "未来2～4周", "未来0～2周"]
+    trend_gap: float | None
+    reasoning: str
