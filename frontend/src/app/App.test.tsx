@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest'
 import { App } from './App'
 
 describe('application routes', () => {
-  it('renders the topic decision workspace at /topics', async () => {
+  it('renders the topic decision workspace at /topics', () => {
     render(<App initialPath="/topics" />)
 
     expect(screen.getByRole('heading', { name: '选题决策' })).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { level: 2, name: '候选选题' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '与 AI 探讨选题' })).toBeInTheDocument()
   })
 
   it('renders the material library workspace at /materials', async () => {
