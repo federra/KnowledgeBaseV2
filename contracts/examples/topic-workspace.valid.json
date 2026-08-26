@@ -53,6 +53,7 @@
       "saturation_level": "low",
       "priority_score": 89,
       "future_window": "未来4～8周",
+      "future_window_reasoning": "基于榜单结构推理：增长信号高于成熟信号，且饱和度低于50。",
       "metric_explanations": [
         {
           "metric": "saturation_score",

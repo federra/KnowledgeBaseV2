@@ -5,12 +5,15 @@ from statistics import fmean
 from app.modules.topic_decision.schemas import (
     BoardType,
     Emotion,
+    EvidenceRecord,
     FutureWindowResult,
     ItemType,
+    MetricExplanation,
     RankingRecord,
     SaturationResult,
     SignalSummary,
     SourcePlatform,
+    TopicCandidate,
     TopicCandidateDraft,
     TopicSignalAnalysis,
 )
@@ -95,6 +98,22 @@ def calculate_signal_summaries(
         summaries,
         key=lambda item: (-item.social_heat, -item.content_heat, item.key),
     )
+
+
+def select_candidate_groups(
+    summaries: list[SignalSummary],
+    *,
+    limit: int = 5,
+) -> list[SignalSummary]:
+    eligible = [
+        summary
+        for summary in summaries
+        if summary.social_heat >= 50 and summary.content_heat > 0
+    ]
+    return sorted(
+        eligible,
+        key=lambda item: (-item.social_heat, -item.content_heat, item.key),
+    )[:limit]
 
 
 def _relative_heat(raw_points: float, maximum: float) -> int:
@@ -209,6 +228,144 @@ def evidence_coverage(
     )
     has_link = any(record.source_url is not None for record in evidence_records)
     return 25 * sum((has_social, has_content, has_link, counter_search_completed))
+
+
+def calculate_board_heats(similar_records: list[RankingRecord]) -> dict[str, int]:
+    return {
+        board.value: round(
+            100
+            * sum(
+                rank_points(record.rank)
+                for record in similar_records
+                if record.board_type == board
+            )
+            / 55
+        )
+        for board in (*GROWTH_BOARDS, *MATURE_BOARDS)
+    }
+
+
+def build_topic_candidate(
+    records: list[RankingRecord],
+    analyses: list[TopicSignalAnalysis],
+    draft: TopicCandidateDraft,
+    summary: SignalSummary,
+) -> TopicCandidate | None:
+    record_by_id = {record.record_id: record for record in records}
+    evidence_records = [
+        record_by_id[record_id]
+        for record_id in draft.evidence_record_ids
+        if record_id in record_by_id
+    ]
+    similar = find_similar_redfruit_records(records, analyses, draft)
+    saturation = calculate_saturation(records, similar)
+    story_score = story_completeness(draft)
+    evidence_score = evidence_coverage(
+        evidence_records,
+        counter_search_completed=True,
+    )
+    if not is_formal_candidate(summary.social_heat, story_score, evidence_score):
+        return None
+    board_heats = calculate_board_heats(similar)
+    window = future_window(evidence_score, saturation.score, board_heats)
+    priority = priority_score(
+        summary.social_heat,
+        summary.content_heat,
+        story_score,
+        evidence_score,
+        saturation.score,
+    )
+    evidence_ids = [record.record_id for record in evidence_records]
+    similar_ids = [record.record_id for record in similar]
+    return TopicCandidate(
+        id=f"topic-{draft.draft_id.removeprefix('draft-')}",
+        title=draft.title,
+        audience=draft.audience,
+        primary_emotion=draft.primary_emotion,
+        secondary_emotion=draft.secondary_emotion,
+        mother_theme=draft.mother_theme,
+        narrative_mechanism=draft.narrative_mechanism,
+        protagonist_identity=draft.protagonist_identity,
+        current_conflict=draft.current_conflict,
+        counter_action=draft.counter_action,
+        long_track=draft.long_track,
+        social_heat=summary.social_heat,
+        content_heat=summary.content_heat,
+        story_completeness=story_score,
+        evidence_coverage=evidence_score,
+        saturation_score=saturation.score,
+        saturation_level=saturation.level,
+        priority_score=priority,
+        future_window=window.label,
+        future_window_reasoning=window.reasoning,
+        metric_explanations=[
+            MetricExplanation(
+                metric="social_heat",
+                value=summary.social_heat,
+                formula="100 × 本组合抖音RankPoints / 本批最高组合抖音RankPoints",
+                reasoning=f"本组合社会需求原始积分为{summary.raw_social_points:g}。",
+                evidence_record_ids=evidence_ids,
+            ),
+            MetricExplanation(
+                metric="content_heat",
+                value=summary.content_heat,
+                formula="100 × 本组合红果RankPoints / 本批最高组合红果RankPoints",
+                reasoning=f"本组合内容市场原始积分为{summary.raw_content_points:g}。",
+                evidence_record_ids=evidence_ids,
+            ),
+            MetricExplanation(
+                metric="story_completeness",
+                value=story_score,
+                formula="目标人群、主角身份、当下冲突、反套路行动、长线轨迹各20分",
+                reasoning="五个故事字段均通过结构化契约校验。",
+                evidence_record_ids=evidence_ids,
+            ),
+            MetricExplanation(
+                metric="evidence_coverage",
+                value=evidence_score,
+                formula="社会热点、红果榜单、原始链接、反证检索各25分",
+                reasoning="已按候选引用和同类作品检索逐项计分。",
+                evidence_record_ids=evidence_ids + similar_ids,
+            ),
+            MetricExplanation(
+                metric="saturation_score",
+                value=saturation.score,
+                formula="100 × (0.50 × 榜单覆盖率 + 0.50 × 排名压力)",
+                reasoning=(
+                    f"榜单覆盖率{saturation.board_coverage:.2f}，"
+                    f"排名压力{saturation.rank_pressure:.2f}。"
+                ),
+                evidence_record_ids=similar_ids,
+            ),
+            MetricExplanation(
+                metric="priority_score",
+                value=priority,
+                formula=(
+                    "0.40×社会热度 + 0.20×内容热度 + 0.20×故事完整度 + "
+                    "0.20×证据覆盖度 - 0.20×max(饱和度-50,0)"
+                ),
+                reasoning="该分数用于推荐排序，不代表成功率。",
+                evidence_record_ids=evidence_ids + similar_ids,
+            ),
+        ],
+        positive_evidence=[_to_evidence(record) for record in evidence_records],
+        negative_evidence=[_to_evidence(record) for record in similar],
+        counter_evidence_status="found" if similar else "not_found",
+        similar_works=similar_ids,
+    )
+
+
+def _to_evidence(record: RankingRecord) -> EvidenceRecord:
+    return EvidenceRecord(
+        record_id=record.record_id,
+        source_platform=record.source_platform,
+        board_type=record.board_type,
+        rank=record.rank,
+        title=record.title,
+        summary=record.summary,
+        source_url=record.source_url,
+        collected_at=record.collected_at,
+    )
 
 
 def future_window(

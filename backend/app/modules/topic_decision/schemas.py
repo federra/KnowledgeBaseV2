@@ -137,3 +137,92 @@ class FutureWindowResult(BaseModel):
     label: Literal["证据不足", "未来4～8周", "未来2～4周", "未来0～2周"]
     trend_gap: float | None
     reasoning: str
+
+
+class RankingBoardItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    record_id: str
+    rank: int = Field(ge=1, le=10)
+    title: str
+    summary: str
+    metric_display: str
+    source_url: AnyHttpUrl | None
+    collected_at: AwareDatetime
+    is_demo: bool
+
+
+class RankingBoard(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    board_type: BoardType
+    label: str
+    items: list[RankingBoardItem] = Field(min_length=1, max_length=10)
+
+
+class EvidenceRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    record_id: str
+    source_platform: SourcePlatform
+    board_type: BoardType
+    rank: int = Field(ge=1, le=10)
+    title: str
+    summary: str
+    source_url: AnyHttpUrl | None
+    collected_at: AwareDatetime
+
+
+class MetricExplanation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    metric: str
+    value: float = Field(ge=0, le=100)
+    formula: str
+    reasoning: str
+    evidence_record_ids: list[str]
+
+
+class TopicCandidate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(pattern=r"^topic-[a-z0-9-]+$")
+    title: str
+    audience: str
+    primary_emotion: Emotion
+    secondary_emotion: Emotion | None
+    mother_theme: str
+    narrative_mechanism: str
+    protagonist_identity: str
+    current_conflict: str
+    counter_action: str
+    long_track: str
+    social_heat: int = Field(ge=0, le=100)
+    content_heat: int = Field(ge=0, le=100)
+    story_completeness: int = Field(ge=0, le=100)
+    evidence_coverage: int = Field(ge=0, le=100)
+    saturation_score: int = Field(ge=0, le=100)
+    saturation_level: Literal["low", "medium", "high"]
+    priority_score: int = Field(ge=0, le=100)
+    future_window: Literal["证据不足", "未来4～8周", "未来2～4周", "未来0～2周"]
+    future_window_reasoning: str
+    metric_explanations: list[MetricExplanation] = Field(min_length=1)
+    positive_evidence: list[EvidenceRecord] = Field(min_length=1)
+    negative_evidence: list[EvidenceRecord]
+    counter_evidence_status: Literal["found", "not_found", "insufficient"]
+    similar_works: list[str]
+
+
+class TopicWorkspace(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["ready", "empty"]
+    ranking_boards: list[RankingBoard]
+    signal_summaries: list[SignalSummary]
+    candidates: list[TopicCandidate]
+    selected_id: str | None
+    calculation_version: Literal["topic-mvp-v1"] = "topic-mvp-v1"
+    source_hash: str
+    generated_at: AwareDatetime | None
+    stale: bool
+    is_demo: bool

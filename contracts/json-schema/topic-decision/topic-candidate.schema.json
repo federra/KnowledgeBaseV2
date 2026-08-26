@@ -8,7 +8,7 @@
     "id", "title", "audience", "primary_emotion", "secondary_emotion", "mother_theme", "narrative_mechanism",
     "protagonist_identity", "current_conflict", "counter_action", "long_track",
     "social_heat", "content_heat", "story_completeness", "evidence_coverage",
-    "saturation_score", "saturation_level", "priority_score", "future_window",
+    "saturation_score", "saturation_level", "priority_score", "future_window", "future_window_reasoning",
     "metric_explanations", "positive_evidence", "negative_evidence",
     "counter_evidence_status", "similar_works"
   ],
@@ -32,6 +32,7 @@
     "saturation_level": { "enum": ["low", "medium", "high"] },
     "priority_score": { "$ref": "#/$defs/score" },
     "future_window": { "enum": ["证据不足", "未来4～8周", "未来2～4周", "未来0～2周"] },
+    "future_window_reasoning": { "type": "string", "minLength": 1, "maxLength": 500 },
     "metric_explanations": {
       "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/metricExplanation" }
     },
