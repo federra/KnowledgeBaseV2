@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from time import perf_counter
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -6,6 +7,11 @@ from pydantic import BaseModel
 
 from app.core.ai_config import AIConfigStore, AIConfigUpdate, ResolvedAIConfig, resolve_ai_config
 from app.core.config import settings
+from app.integrations.llm import (
+    LLMServiceError,
+    OpenAICompatibleClient,
+    StructuredCompletionRequest,
+)
 
 router = APIRouter(prefix="/settings/ai", tags=["ai-settings"])
 config_store = AIConfigStore(settings.ai_local_config_path)
@@ -33,18 +39,31 @@ class AIConnectionTester(ABC):
         raise NotImplementedError
 
 
-class PendingAdapterConnectionTester(AIConnectionTester):
+class OpenAIConnectionTester(AIConnectionTester):
     async def test(self, config: ResolvedAIConfig) -> ConnectionTestResult:
-        del config
+        started_at = perf_counter()
+        try:
+            await OpenAICompatibleClient(config).complete_json(
+                StructuredCompletionRequest(
+                    system="只返回JSON对象。",
+                    user='请返回 {"ok": true}。',
+                )
+            )
+        except LLMServiceError as error:
+            return ConnectionTestResult(
+                ok=False,
+                message=str(error),
+                latency_ms=round((perf_counter() - started_at) * 1000),
+            )
         return ConnectionTestResult(
-            ok=False,
-            message="模型连接适配器尚未加载",
-            latency_ms=0,
+            ok=True,
+            message="连接成功",
+            latency_ms=round((perf_counter() - started_at) * 1000),
         )
 
 
 def get_connection_tester() -> AIConnectionTester:
-    return PendingAdapterConnectionTester()
+    return OpenAIConnectionTester()
 
 
 def get_settings_status() -> AISettingsStatus:

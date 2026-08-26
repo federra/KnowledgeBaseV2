@@ -32,6 +32,21 @@ class ItemType(StrEnum):
     ACTOR = "actor"
 
 
+class Emotion(StrEnum):
+    HATRED = "仇恨"
+    SATISFACTION = "爽感"
+    PITY = "怜悯"
+    CURIOSITY = "好奇"
+    SAD_ROMANCE = "虐恋"
+    SWEET_ROMANCE = "甜宠"
+    EMPATHY = "共情"
+
+
+class MotherThemeStatus(StrEnum):
+    FORMAL = "formal"
+    CANDIDATE = "candidate"
+
+
 class RankingRecord(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -62,3 +77,18 @@ class RankingRecord(BaseModel):
         if self.board_type != BoardType.REDFRUIT_ACTOR and self.item_type == ItemType.ACTOR:
             raise ValueError("非演员榜不得包含actor条目")
         return self
+
+
+class TopicSignalAnalysis(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    record_id: str = Field(min_length=1, max_length=80)
+    audience: str = Field(min_length=1, max_length=120)
+    primary_emotion: Emotion
+    secondary_emotion: Emotion | None
+    mother_theme: str = Field(min_length=1, max_length=80)
+    mother_theme_status: MotherThemeStatus
+    core_conflict: str = Field(min_length=1, max_length=240)
+    narrative_mechanism: str = Field(min_length=1, max_length=160)
+    reasoning: str = Field(min_length=1, max_length=500)
+    evidence_record_ids: list[str] = Field(min_length=1)
