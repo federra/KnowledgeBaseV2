@@ -69,12 +69,16 @@
 - 协作流程：`CONTRIBUTING.md`
 - 产品与架构：`Docs/AI漫剧知识库-整体架构与研发方案-v1.1.md`
 - 前端交互：`Docs/AI漫剧知识库-前端交互-v1.0.md`
+- 选题决策开发：`Docs/选题决策模块开发文档.md`
+- 选题推荐算法：`Docs/选题推荐算法V1.md`
 - 数据库设计：`Docs/AI漫剧知识库-融合数据库Schema字段说明-v1.0.md`
 - 模型输出契约：`contracts/json-schema/`
 - API 快照：`contracts/openapi/openapi.json`
 - 数据库实现：`backend/app/db/models/` 与 `backend/alembic/versions/`
 
 文档是设计基线，不代表所有功能都已实现。文档、契约和代码冲突时不得自行猜测，应先报告冲突并确认采用哪一版。
+
+开发选题决策时必须同时读取“选题决策开发”和“选题推荐算法”两份文档：开发文档约束实施步骤，算法文档约束指标口径；第一版只启用算法文档中的简化 MVP 算法。
 
 数据库变更必须同时处理：
 
