@@ -59,6 +59,21 @@ docker compose -f infra/compose/docker-compose.yml up postgres
 docker compose -f infra/compose/docker-compose.yml up --build
 ```
 
+## 选题决策 MVP
+
+第一版使用可人工维护的 [演示榜单 CSV](backend/data/topic_decision/mvp_source.csv) 作为事实源，不调用内容平台 API。文件包含红果 6 类榜单和抖音 3 类榜单，每类固定 TOP10；协作者可用 Excel、Numbers 或 WPS 编辑，但必须保留表头、UTF-8 编码和每榜 1～10 的唯一排名。
+
+本地演示流程：
+
+1. 启动后端和前端，打开 `http://localhost:5173/settings/ai`。
+2. 配置 OpenAI-compatible 服务的 Base URL、模型名和 API Key，并测试连接。
+3. 打开 `http://localhost:5173/topics`，点击“重新分析”。
+4. 查看 `原始榜单 → 情绪与时代母题 → 候选选题评估`，按人群、情绪、母题、饱和度和未来窗口筛选。
+
+API Key 仅保存在被 Git 忽略的本地配置或部署环境变量中，接口和页面不会回传完整密钥。`GET /api/v1/topics/workspace` 只读数据；只有显式调用 `POST /api/v1/topics/rebuild` 才会请求模型。模型失败时保留上一版结果。
+
+当前运行口径见 [选题推荐算法 V1](Docs/选题推荐算法V1.md)，实施边界与文件责任见 [选题决策模块开发文档](Docs/选题决策模块开发文档.md)。页面上的热度、饱和度、优先级和未来窗口均提供计算公式或推理依据；这些指标用于辅助判断，不代表市场规模或爆款概率。
+
 ## 验证
 
 ```bash

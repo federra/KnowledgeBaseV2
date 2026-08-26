@@ -1,6 +1,241 @@
 {
   "components": {
     "schemas": {
+      "AIConfigUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "api_key": {
+            "anyOf": [
+              {
+                "format": "password",
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Api Key"
+          },
+          "base_url": {
+            "format": "uri",
+            "minLength": 1,
+            "title": "Base Url",
+            "type": "string"
+          },
+          "model": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "const": "openai_compatible",
+            "title": "Provider",
+            "type": "string"
+          },
+          "timeout_seconds": {
+            "maximum": 300.0,
+            "minimum": 5.0,
+            "title": "Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "provider",
+          "base_url",
+          "model",
+          "timeout_seconds"
+        ],
+        "title": "AIConfigUpdate",
+        "type": "object"
+      },
+      "AISettingsStatus": {
+        "properties": {
+          "api_key_configured": {
+            "title": "Api Key Configured",
+            "type": "boolean"
+          },
+          "base_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Url"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "provider": {
+            "const": "openai_compatible",
+            "title": "Provider",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "environment",
+              "local",
+              "unconfigured"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "timeout_seconds": {
+            "title": "Timeout Seconds",
+            "type": "integer"
+          },
+          "writable": {
+            "title": "Writable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider",
+          "base_url",
+          "model",
+          "timeout_seconds",
+          "api_key_configured",
+          "source",
+          "writable"
+        ],
+        "title": "AISettingsStatus",
+        "type": "object"
+      },
+      "BoardType": {
+        "enum": [
+          "redfruit_recommend",
+          "redfruit_hot_play",
+          "redfruit_rising",
+          "redfruit_new",
+          "redfruit_search",
+          "redfruit_actor",
+          "douyin_hot",
+          "douyin_social",
+          "douyin_entertainment"
+        ],
+        "title": "BoardType",
+        "type": "string"
+      },
+      "ConnectionTestResult": {
+        "properties": {
+          "latency_ms": {
+            "title": "Latency Ms",
+            "type": "integer"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "message",
+          "latency_ms"
+        ],
+        "title": "ConnectionTestResult",
+        "type": "object"
+      },
+      "Emotion": {
+        "enum": [
+          "仇恨",
+          "爽感",
+          "怜悯",
+          "好奇",
+          "虐恋",
+          "甜宠",
+          "共情"
+        ],
+        "title": "Emotion",
+        "type": "string"
+      },
+      "EvidenceRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "board_type": {
+            "$ref": "#/components/schemas/BoardType"
+          },
+          "collected_at": {
+            "format": "date-time",
+            "title": "Collected At",
+            "type": "string"
+          },
+          "rank": {
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Rank",
+            "type": "integer"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          },
+          "source_platform": {
+            "$ref": "#/components/schemas/SourcePlatform"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "source_platform",
+          "board_type",
+          "rank",
+          "title",
+          "summary",
+          "source_url",
+          "collected_at"
+        ],
+        "title": "EvidenceRecord",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
       "HealthResponse": {
         "properties": {
           "service": {
@@ -19,6 +254,521 @@
           "status"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "MetricExplanation": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_record_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Record Ids",
+            "type": "array"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "reasoning": {
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "value": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "metric",
+          "value",
+          "formula",
+          "reasoning",
+          "evidence_record_ids"
+        ],
+        "title": "MetricExplanation",
+        "type": "object"
+      },
+      "RankingBoard": {
+        "additionalProperties": false,
+        "properties": {
+          "board_type": {
+            "$ref": "#/components/schemas/BoardType"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RankingBoardItem"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "board_type",
+          "label",
+          "items"
+        ],
+        "title": "RankingBoard",
+        "type": "object"
+      },
+      "RankingBoardItem": {
+        "additionalProperties": false,
+        "properties": {
+          "collected_at": {
+            "format": "date-time",
+            "title": "Collected At",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "metric_display": {
+            "title": "Metric Display",
+            "type": "string"
+          },
+          "rank": {
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Rank",
+            "type": "integer"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "rank",
+          "title",
+          "summary",
+          "metric_display",
+          "source_url",
+          "collected_at",
+          "is_demo"
+        ],
+        "title": "RankingBoardItem",
+        "type": "object"
+      },
+      "SignalSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "audience": {
+            "title": "Audience",
+            "type": "string"
+          },
+          "content_heat": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Content Heat",
+            "type": "integer"
+          },
+          "evidence_record_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Evidence Record Ids",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "mother_theme": {
+            "title": "Mother Theme",
+            "type": "string"
+          },
+          "primary_emotion": {
+            "$ref": "#/components/schemas/Emotion"
+          },
+          "raw_content_points": {
+            "minimum": 0.0,
+            "title": "Raw Content Points",
+            "type": "number"
+          },
+          "raw_social_points": {
+            "minimum": 0.0,
+            "title": "Raw Social Points",
+            "type": "number"
+          },
+          "sample_count": {
+            "minimum": 1.0,
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "social_heat": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Social Heat",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "audience",
+          "primary_emotion",
+          "mother_theme",
+          "raw_social_points",
+          "raw_content_points",
+          "social_heat",
+          "content_heat",
+          "sample_count",
+          "evidence_record_ids"
+        ],
+        "title": "SignalSummary",
+        "type": "object"
+      },
+      "SourcePlatform": {
+        "enum": [
+          "redfruit",
+          "douyin"
+        ],
+        "title": "SourcePlatform",
+        "type": "string"
+      },
+      "TopicCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "audience": {
+            "title": "Audience",
+            "type": "string"
+          },
+          "content_heat": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Content Heat",
+            "type": "integer"
+          },
+          "counter_action": {
+            "title": "Counter Action",
+            "type": "string"
+          },
+          "counter_evidence_status": {
+            "enum": [
+              "found",
+              "not_found",
+              "insufficient"
+            ],
+            "title": "Counter Evidence Status",
+            "type": "string"
+          },
+          "current_conflict": {
+            "title": "Current Conflict",
+            "type": "string"
+          },
+          "evidence_coverage": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Evidence Coverage",
+            "type": "integer"
+          },
+          "future_window": {
+            "enum": [
+              "证据不足",
+              "未来4～8周",
+              "未来2～4周",
+              "未来0～2周"
+            ],
+            "title": "Future Window",
+            "type": "string"
+          },
+          "future_window_reasoning": {
+            "title": "Future Window Reasoning",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^topic-[a-z0-9-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "long_track": {
+            "title": "Long Track",
+            "type": "string"
+          },
+          "metric_explanations": {
+            "items": {
+              "$ref": "#/components/schemas/MetricExplanation"
+            },
+            "minItems": 1,
+            "title": "Metric Explanations",
+            "type": "array"
+          },
+          "mother_theme": {
+            "title": "Mother Theme",
+            "type": "string"
+          },
+          "narrative_mechanism": {
+            "title": "Narrative Mechanism",
+            "type": "string"
+          },
+          "negative_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRecord"
+            },
+            "title": "Negative Evidence",
+            "type": "array"
+          },
+          "positive_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRecord"
+            },
+            "minItems": 1,
+            "title": "Positive Evidence",
+            "type": "array"
+          },
+          "primary_emotion": {
+            "$ref": "#/components/schemas/Emotion"
+          },
+          "priority_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Priority Score",
+            "type": "integer"
+          },
+          "protagonist_identity": {
+            "title": "Protagonist Identity",
+            "type": "string"
+          },
+          "saturation_level": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Saturation Level",
+            "type": "string"
+          },
+          "saturation_score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Saturation Score",
+            "type": "integer"
+          },
+          "secondary_emotion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Emotion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "similar_works": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Similar Works",
+            "type": "array"
+          },
+          "social_heat": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Social Heat",
+            "type": "integer"
+          },
+          "story_completeness": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Story Completeness",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "audience",
+          "primary_emotion",
+          "secondary_emotion",
+          "mother_theme",
+          "narrative_mechanism",
+          "protagonist_identity",
+          "current_conflict",
+          "counter_action",
+          "long_track",
+          "social_heat",
+          "content_heat",
+          "story_completeness",
+          "evidence_coverage",
+          "saturation_score",
+          "saturation_level",
+          "priority_score",
+          "future_window",
+          "future_window_reasoning",
+          "metric_explanations",
+          "positive_evidence",
+          "negative_evidence",
+          "counter_evidence_status",
+          "similar_works"
+        ],
+        "title": "TopicCandidate",
+        "type": "object"
+      },
+      "TopicWorkspace": {
+        "additionalProperties": false,
+        "properties": {
+          "calculation_version": {
+            "const": "topic-mvp-v1",
+            "default": "topic-mvp-v1",
+            "title": "Calculation Version",
+            "type": "string"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/TopicCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "generated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generated At"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "ranking_boards": {
+            "items": {
+              "$ref": "#/components/schemas/RankingBoard"
+            },
+            "title": "Ranking Boards",
+            "type": "array"
+          },
+          "selected_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Id"
+          },
+          "signal_summaries": {
+            "items": {
+              "$ref": "#/components/schemas/SignalSummary"
+            },
+            "title": "Signal Summaries",
+            "type": "array"
+          },
+          "source_hash": {
+            "title": "Source Hash",
+            "type": "string"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "empty"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "ranking_boards",
+          "signal_summaries",
+          "candidates",
+          "selected_id",
+          "source_hash",
+          "generated_at",
+          "stale",
+          "is_demo"
+        ],
+        "title": "TopicWorkspace",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
         "type": "object"
       },
       "app__modules__material_library__schemas__ModuleOverview": {
@@ -111,6 +861,87 @@
         ]
       }
     },
+    "/api/v1/settings/ai": {
+      "get": {
+        "operationId": "read_ai_settings_api_v1_settings_ai_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AISettingsStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Ai Settings",
+        "tags": [
+          "ai-settings"
+        ]
+      },
+      "put": {
+        "operationId": "update_ai_settings_api_v1_settings_ai_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AIConfigUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AISettingsStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Ai Settings",
+        "tags": [
+          "ai-settings"
+        ]
+      }
+    },
+    "/api/v1/settings/ai/test": {
+      "post": {
+        "operationId": "test_ai_settings_api_v1_settings_ai_test_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionTestResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Test Ai Settings",
+        "tags": [
+          "ai-settings"
+        ]
+      }
+    },
     "/api/v1/topics/overview": {
       "get": {
         "operationId": "overview_api_v1_topics_overview_get",
@@ -127,6 +958,48 @@
           }
         },
         "summary": "Overview",
+        "tags": [
+          "topic-decision"
+        ]
+      }
+    },
+    "/api/v1/topics/rebuild": {
+      "post": {
+        "operationId": "rebuild_api_v1_topics_rebuild_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicWorkspace"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Rebuild",
+        "tags": [
+          "topic-decision"
+        ]
+      }
+    },
+    "/api/v1/topics/workspace": {
+      "get": {
+        "operationId": "workspace_api_v1_topics_workspace_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicWorkspace"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Workspace",
         "tags": [
           "topic-decision"
         ]
