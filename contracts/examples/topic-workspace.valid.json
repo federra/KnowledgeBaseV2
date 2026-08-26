@@ -1,0 +1,96 @@
+{
+  "status": "ready",
+  "ranking_boards": [
+    {
+      "board_type": "redfruit_hot_play",
+      "label": "红果热播榜",
+      "items": [
+        {
+          "record_id": "rf-hot-001",
+          "rank": 1,
+          "title": "演示作品：她的第二次选择",
+          "summary": "一名女性退出长期被索取的家庭关系，重新建立个人边界。",
+          "metric_display": "演示热度 9860",
+          "source_url": "https://example.com/redfruit/hot/1",
+          "collected_at": "2026-08-26T08:00:00+08:00",
+          "is_demo": true
+        }
+      ]
+    }
+  ],
+  "signal_summaries": [
+    {
+      "key": "25—40岁女性|共情|守护自己",
+      "audience": "25—40岁女性",
+      "primary_emotion": "共情",
+      "mother_theme": "守护自己",
+      "social_heat": 100,
+      "content_heat": 80,
+      "sample_count": 2,
+      "evidence_record_ids": ["dy-social-001", "rf-hot-001"]
+    }
+  ],
+  "candidates": [
+    {
+      "id": "topic-boundary-001",
+      "title": "消失的家庭群管理员",
+      "audience": "25—40岁女性",
+      "primary_emotion": "共情",
+      "secondary_emotion": "爽感",
+      "mother_theme": "守护自己",
+      "protagonist_identity": "长期替全家收拾残局的社区网格员",
+      "current_conflict": "她拒绝继续替弟弟偿债后，被家族公开指责不近人情",
+      "counter_action": "她用一次家庭账目直播揭开所有人的隐性索取",
+      "long_track": "从退出家庭救火队到建立互助型社区服务组织",
+      "social_heat": 100,
+      "content_heat": 80,
+      "story_completeness": 100,
+      "evidence_coverage": 100,
+      "saturation_score": 34,
+      "saturation_level": "low",
+      "priority_score": 89,
+      "future_window": "未来4～8周",
+      "metric_explanations": [
+        {
+          "metric": "saturation_score",
+          "value": 34,
+          "formula": "100 × (0.50 × 榜单覆盖率 + 0.50 × 排名压力)",
+          "reasoning": "相似作品覆盖2个有效红果榜单，排名压力为0.18。",
+          "evidence_record_ids": ["rf-hot-001"]
+        }
+      ],
+      "positive_evidence": [
+        {
+          "record_id": "dy-social-001",
+          "source_platform": "douyin",
+          "board_type": "douyin_social",
+          "rank": 1,
+          "title": "演示热点：停止无底线帮助亲属",
+          "summary": "评论集中表达对家庭边界和自我保护的需求。",
+          "source_url": "https://example.com/douyin/social/1",
+          "collected_at": "2026-08-26T08:00:00+08:00"
+        }
+      ],
+      "negative_evidence": [
+        {
+          "record_id": "rf-hot-001",
+          "source_platform": "redfruit",
+          "board_type": "redfruit_hot_play",
+          "rank": 1,
+          "title": "演示作品：她的第二次选择",
+          "summary": "同类作品已使用公开反击机制，人物职业需要进一步差异化。",
+          "source_url": "https://example.com/redfruit/hot/1",
+          "collected_at": "2026-08-26T08:00:00+08:00"
+        }
+      ],
+      "counter_evidence_status": "found",
+      "similar_works": ["rf-hot-001"]
+    }
+  ],
+  "selected_id": "topic-boundary-001",
+  "calculation_version": "topic-mvp-v1",
+  "source_hash": "sha256:demo-source",
+  "generated_at": "2026-08-26T08:30:00+08:00",
+  "stale": false,
+  "is_demo": true
+}

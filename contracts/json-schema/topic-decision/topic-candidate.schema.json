@@ -5,41 +5,73 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "id",
-    "title",
-    "audience",
-    "core_emotion",
-    "saturation",
-    "positive_evidence",
-    "negative_evidence"
+    "id", "title", "audience", "primary_emotion", "secondary_emotion", "mother_theme",
+    "protagonist_identity", "current_conflict", "counter_action", "long_track",
+    "social_heat", "content_heat", "story_completeness", "evidence_coverage",
+    "saturation_score", "saturation_level", "priority_score", "future_window",
+    "metric_explanations", "positive_evidence", "negative_evidence",
+    "counter_evidence_status", "similar_works"
   ],
   "properties": {
     "id": { "type": "string", "pattern": "^topic-[a-z0-9-]+$" },
     "title": { "type": "string", "minLength": 1, "maxLength": 120 },
     "audience": { "type": "string", "minLength": 1, "maxLength": 120 },
-    "core_emotion": { "type": "string", "minLength": 1, "maxLength": 80 },
-    "saturation": { "enum": ["low", "medium", "high"] },
-    "positive_evidence": {
-      "type": "array",
-      "minItems": 1,
-      "items": { "$ref": "#/$defs/evidence" }
+    "primary_emotion": { "$ref": "#/$defs/emotion" },
+    "secondary_emotion": { "anyOf": [{ "$ref": "#/$defs/emotion" }, { "type": "null" }] },
+    "mother_theme": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "protagonist_identity": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "current_conflict": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "counter_action": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "long_track": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "social_heat": { "$ref": "#/$defs/score" },
+    "content_heat": { "$ref": "#/$defs/score" },
+    "story_completeness": { "$ref": "#/$defs/score" },
+    "evidence_coverage": { "$ref": "#/$defs/score" },
+    "saturation_score": { "$ref": "#/$defs/score" },
+    "saturation_level": { "enum": ["low", "medium", "high"] },
+    "priority_score": { "$ref": "#/$defs/score" },
+    "future_window": { "enum": ["证据不足", "未来4～8周", "未来2～4周", "未来0～2周"] },
+    "metric_explanations": {
+      "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/metricExplanation" }
     },
-    "negative_evidence": {
-      "type": "array",
-      "minItems": 1,
-      "items": { "$ref": "#/$defs/evidence" }
+    "positive_evidence": {
+      "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" }
+    },
+    "negative_evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+    "counter_evidence_status": { "enum": ["found", "not_found", "insufficient"] },
+    "similar_works": {
+      "type": "array", "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
     }
   },
   "$defs": {
-    "evidence": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["source_platform", "source_title", "summary", "collected_at"],
+    "emotion": { "enum": ["仇恨", "爽感", "怜悯", "好奇", "虐恋", "甜宠", "共情"] },
+    "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "metricExplanation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["metric", "value", "formula", "reasoning", "evidence_record_ids"],
       "properties": {
-        "source_platform": { "type": "string", "minLength": 1 },
-        "source_title": { "type": "string", "minLength": 1 },
-        "summary": { "type": "string", "minLength": 1 },
-        "source_url": { "type": "string", "format": "uri" },
+        "metric": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "value": { "type": "number", "minimum": 0, "maximum": 100 },
+        "formula": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "reasoning": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "evidence_record_ids": {
+          "type": "array", "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_id", "source_platform", "board_type", "rank", "title", "summary", "source_url", "collected_at"],
+      "properties": {
+        "record_id": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "source_platform": { "enum": ["redfruit", "douyin"] },
+        "board_type": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "rank": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "source_url": { "anyOf": [{ "type": "string", "format": "uri" }, { "type": "null" }] },
         "collected_at": { "type": "string", "format": "date-time" }
       }
     }

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://knowledge-base.local/schemas/topic-candidate-draft.schema.json",
+  "title": "Topic candidate draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "draft_id", "title", "audience", "primary_emotion", "secondary_emotion",
+    "mother_theme", "protagonist_identity", "current_conflict", "counter_action",
+    "long_track", "evidence_record_ids"
+  ],
+  "properties": {
+    "draft_id": { "type": "string", "pattern": "^draft-[a-z0-9-]+$" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "audience": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "primary_emotion": { "$ref": "#/$defs/emotion" },
+    "secondary_emotion": {
+      "anyOf": [{ "$ref": "#/$defs/emotion" }, { "type": "null" }]
+    },
+    "mother_theme": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "protagonist_identity": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "current_conflict": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "counter_action": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "long_track": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "evidence_record_ids": {
+      "type": "array", "minItems": 2, "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    }
+  },
+  "$defs": {
+    "emotion": { "enum": ["仇恨", "爽感", "怜悯", "好奇", "虐恋", "甜宠", "共情"] }
+  }
+}

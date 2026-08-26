@@ -7,6 +7,18 @@ from jsonschema.exceptions import SchemaError
 
 CONTRACT_PAIRS = (
     (
+        Path("contracts/json-schema/topic-decision/topic-signal-analysis.schema.json"),
+        Path("contracts/examples/topic-signal-analysis.valid.json"),
+    ),
+    (
+        Path("contracts/json-schema/topic-decision/topic-candidate-draft.schema.json"),
+        Path("contracts/examples/topic-candidate-draft.valid.json"),
+    ),
+    (
+        Path("contracts/json-schema/topic-decision/topic-workspace.schema.json"),
+        Path("contracts/examples/topic-workspace.valid.json"),
+    ),
+    (
         Path("contracts/json-schema/topic-decision/topic-candidate.schema.json"),
         Path("contracts/examples/topic-candidate.valid.json"),
     ),

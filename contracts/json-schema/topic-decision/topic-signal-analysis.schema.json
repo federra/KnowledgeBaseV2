@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://knowledge-base.local/schemas/topic-signal-analysis.schema.json",
+  "title": "Topic signal analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_id", "audience", "primary_emotion", "secondary_emotion",
+    "mother_theme", "mother_theme_status", "core_conflict",
+    "narrative_mechanism", "reasoning", "evidence_record_ids"
+  ],
+  "properties": {
+    "record_id": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "audience": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "primary_emotion": { "$ref": "#/$defs/emotion" },
+    "secondary_emotion": {
+      "anyOf": [{ "$ref": "#/$defs/emotion" }, { "type": "null" }]
+    },
+    "mother_theme": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "mother_theme_status": { "enum": ["formal", "candidate"] },
+    "core_conflict": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "narrative_mechanism": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "reasoning": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "evidence_record_ids": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    }
+  },
+  "$defs": {
+    "emotion": { "enum": ["仇恨", "爽感", "怜悯", "好奇", "虐恋", "甜宠", "共情"] }
+  }
+}
