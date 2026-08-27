@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     database_url: str = (
         "postgresql+psycopg://knowledge:knowledge@localhost:5432/knowledge_base"
     )
+    database_migration_url: str | None = None
     ai_provider: Literal["openai_compatible"] = "openai_compatible"
     ai_base_url: str | None = None
     ai_model: str | None = None

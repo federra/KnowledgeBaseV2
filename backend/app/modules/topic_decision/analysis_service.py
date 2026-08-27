@@ -63,7 +63,9 @@ def _build_analysis_request(records: list[RankingRecord]) -> StructuredCompletio
     return StructuredCompletionRequest(
         system=(
             "你是内容选题分析员。只根据输入事实逐条标注，不得生成或修改排名、链接、"
-            f"指标。主情绪只能从以下枚举选择：{ALLOWED_EMOTIONS}。只返回JSON对象。"
+            f"指标。主情绪只能从以下枚举选择：{ALLOWED_EMOTIONS}。"
+            "mother_theme_status只能是formal或candidate：formal表示正式母题，"
+            "candidate表示待人工确认的新母题，不得填写热度或趋势描述。只返回JSON对象。"
         ),
         user=(
             "请返回 {\"analyses\": [...]}。每条必须包含record_id、audience、"

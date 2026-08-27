@@ -47,16 +47,17 @@ pnpm install
 VITE_API_BASE_URL=/api/v1 pnpm dev
 ```
 
-前端默认地址为 `http://localhost:5173`，后端健康检查为 `http://localhost:8000/api/health`。需要 PostgreSQL 时执行：
+前端默认地址为 `http://localhost:5173`，后端健康检查为 `http://localhost:8000/api/health`。只启动 PostgreSQL 并完成建表时执行：
 
 ```bash
-docker compose -f infra/compose/docker-compose.yml up postgres
+docker compose --env-file .env -f infra/compose/docker-compose.yml up -d postgres
+docker compose --env-file .env -f infra/compose/docker-compose.yml run --rm migrate
 ```
 
 也可以一次启动完整容器环境：
 
 ```bash
-docker compose -f infra/compose/docker-compose.yml up --build
+docker compose --env-file .env -f infra/compose/docker-compose.yml up --build
 ```
 
 ## 选题决策 MVP
@@ -93,4 +94,4 @@ backend/.venv/bin/python -m scripts.validate_contracts
 backend/.venv/bin/python -m scripts.export_openapi --check
 ```
 
-数据库 Migration 规则见 [database/README.md](database/README.md)，协作规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。现有单文件 Demo 只作为交互参考，正式功能在 `frontend/` 中继续开发。
+数据库 Migration 规则见 [database/README.md](database/README.md)，协作规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。正式功能统一在 `frontend/`、`backend/` 和 `contracts/` 中维护。

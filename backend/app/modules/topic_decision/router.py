@@ -54,12 +54,21 @@ async def rebuild(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail={"code": "invalid_source_data", "message": str(error)},
         ) from error
-    except (LLMServiceError, AnalysisBatchError, CandidateBatchError) as error:
+    except LLMServiceError as error:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail={
                 "code": "ai_service_failed",
                 "message": str(error),
+                "previous_workspace_available": service.cache_path.exists(),
+            },
+        ) from error
+    except (AnalysisBatchError, CandidateBatchError) as error:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail={
+                "code": "ai_service_failed",
+                "message": "模型返回的结构化结果不符合契约，请重新分析",
                 "previous_workspace_available": service.cache_path.exists(),
             },
         ) from error

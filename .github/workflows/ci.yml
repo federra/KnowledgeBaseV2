@@ -57,6 +57,25 @@ jobs:
 
   integration:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: knowledge_base_test
+          POSTGRES_USER: knowledge_migration
+          POSTGRES_PASSWORD: migration-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U knowledge_migration -d knowledge_base_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://knowledge_migration:migration-password@localhost:5432/knowledge_base_test
+      DATABASE_MIGRATION_URL: postgresql+psycopg://knowledge_migration:migration-password@localhost:5432/knowledge_base_test
+      TEST_APPLICATION_DATABASE_URL: postgresql+psycopg://knowledge_app_test:app-password@localhost:5432/knowledge_base_test
+      TEST_DATABASE_PSQL_URL: postgresql://knowledge_migration:migration-password@localhost:5432/knowledge_base_test
     defaults:
       run:
         working-directory: backend
@@ -67,7 +86,18 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -e ".[dev]"
-      - run: DATABASE_URL=sqlite+pysqlite:///./framework-check.db python -m alembic upgrade head
+      - run: python -m alembic upgrade head
+      - run: >-
+          psql "$TEST_DATABASE_PSQL_URL" -v ON_ERROR_STOP=1
+          -c "CREATE ROLE knowledge_app_test NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT LOGIN PASSWORD 'app-password'"
+      - run: >-
+          psql "$TEST_DATABASE_PSQL_URL" -v ON_ERROR_STOP=1
+          -v application_role=knowledge_app_test
+          -f ../database/apply_application_grants.sql
+      - run: python -m pytest tests/test_database_postgresql.py -q
+      - run: python -m alembic check
+      - run: python -m alembic downgrade base
+      - run: python -m alembic upgrade head
       - run: python -c "from app.main import app; assert app.openapi()['info']['title'] == 'AI Content Knowledge Base API'"
       - run: cp .env.example .env && docker compose -f infra/compose/docker-compose.yml config
         working-directory: .

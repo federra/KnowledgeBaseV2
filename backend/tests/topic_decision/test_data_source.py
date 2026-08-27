@@ -63,6 +63,19 @@ def test_load_ranking_records_reads_ten_valid_rows(tmp_path: Path) -> None:
     assert str(records[0].source_url) == "https://example.com/source"
 
 
+def test_repository_source_has_varied_content_without_demo_labels() -> None:
+    from app.modules.topic_decision.data_source import load_ranking_records
+
+    source = Path(__file__).parents[3] / "backend/data/topic_decision/mvp_source.csv"
+    source_text = source.read_text(encoding="utf-8")
+
+    records = load_ranking_records(source)
+
+    assert len(records) == 90
+    assert "演示" not in source_text
+    assert len({record.title for record in records}) >= 50
+
+
 def test_load_ranking_records_requires_ten_unique_ranks_per_board(tmp_path: Path) -> None:
     from app.modules.topic_decision.data_source import SourceDataError, load_ranking_records
 

@@ -42,7 +42,7 @@ def analysis_payload(record_id: str) -> dict[str, Any]:
     }
 
 
-def test_openai_compatible_client_sends_bearer_token() -> None:
+def test_openai_compatible_client_streams_and_assembles_json_chunks() -> None:
     from app.integrations.llm.base import StructuredCompletionRequest
     from app.integrations.llm.openai_compatible import OpenAICompatibleClient
 
@@ -52,11 +52,13 @@ def test_openai_compatible_client_sends_bearer_token() -> None:
         captured.append(request)
         return httpx.Response(
             200,
-            json={
-                "choices": [
-                    {"message": {"content": '{"record_id":"rf-hot-001"}'}}
-                ]
-            },
+            headers={"content-type": "text/event-stream"},
+            content=(
+                'data: {"choices":[{"delta":{"reasoning_content":"分析中"}}]}\n\n'
+                'data: {"choices":[{"delta":{"content":"{\\"record_id\\":"}}]}\n\n'
+                'data: {"choices":[{"delta":{"content":"\\"rf-hot-001\\"}"}}]}\n\n'
+                "data: [DONE]\n\n"
+            ),
         )
 
     config = ResolvedAIConfig(
@@ -80,6 +82,18 @@ def test_openai_compatible_client_sends_bearer_token() -> None:
     assert request.headers["Authorization"] == "Bearer test-secret"
     assert result == {"record_id": "rf-hot-001"}
     assert b'"temperature":0' in request.content
+    assert b'"stream":true' in request.content
+
+
+def test_analysis_request_defines_mother_theme_status_semantics() -> None:
+    from app.modules.topic_decision.analysis_service import _build_analysis_request
+
+    request = _build_analysis_request([make_record("rf-hot-001")])
+
+    assert "mother_theme_status只能是formal或candidate" in request.system
+    assert "formal表示正式母题" in request.system
+    assert "candidate表示待人工确认的新母题" in request.system
+    assert "不得填写热度或趋势描述" in request.system
 
 
 def test_analyze_records_requires_exact_batch_correspondence() -> None:

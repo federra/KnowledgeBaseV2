@@ -1,11 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { TopicDecisionPage } from './TopicDecisionPage'
 import type { TopicService, TopicWorkspaceData } from './topic-service'
 
 function makeWorkspace(candidateCount = 2): TopicWorkspaceData {
-  const candidates = [
+  const candidateTemplates = [
     {
       id: 'topic-boundary-001',
       title: '消失的家庭群管理员',
@@ -79,7 +79,15 @@ function makeWorkspace(candidateCount = 2): TopicWorkspaceData {
       counterEvidenceStatus: 'insufficient' as const,
       similarWorks: [],
     },
-  ].slice(0, candidateCount)
+  ]
+  const candidates = Array.from({ length: candidateCount }, (_, index) => {
+    const template = candidateTemplates[index % candidateTemplates.length]
+    return {
+      ...template,
+      id: index < 2 ? template.id : `topic-generated-${index + 1}`,
+      title: index < 2 ? template.title : `候选选题${index + 1}`,
+    }
+  })
 
   return {
     status: candidateCount > 0 ? 'ready' : 'empty',
@@ -147,23 +155,47 @@ describe('TopicDecisionPage', () => {
   it('renders emotion, mother theme and explainable candidate metrics', async () => {
     render(<TopicDecisionPage service={serviceReturning(makeWorkspace())} />)
 
-    expect(await screen.findByText('守护自己')).toBeInTheDocument()
-    expect(screen.getByText('社会热度 100')).toBeInTheDocument()
-    expect(screen.getByText('内容热度 80')).toBeInTheDocument()
+    const emotionSection = (await screen.findByRole('heading', { name: '情绪信号' })).closest('section')
+    const themeSection = screen.getByRole('heading', { name: '时代母题' }).closest('section')
+    expect(within(emotionSection as HTMLElement).getByText('共情')).toBeInTheDocument()
+    expect(within(themeSection as HTMLElement).getByText('守护自己')).toBeInTheDocument()
+    expect(within(emotionSection as HTMLElement).getByText('社会热度 100')).toBeInTheDocument()
+    expect(within(themeSection as HTMLElement).getByText('内容热度 80')).toBeInTheDocument()
     expect(screen.getByText('100 × (0.50 × 榜单覆盖率 + 0.50 × 排名压力)')).toBeInTheDocument()
     expect(screen.getByText('基于榜单结构推理：增长信号高于成熟信号。')).toBeInTheDocument()
   })
 
   it('filters candidates by audience and resets all filters', async () => {
     render(<TopicDecisionPage service={serviceReturning(makeWorkspace())} />)
-    await screen.findByText('消失的家庭群管理员')
+    await screen.findByRole('button', { name: /消失的家庭群管理员/ })
 
     fireEvent.change(screen.getByLabelText('人群筛选'), { target: { value: '25—40岁职场人' } })
-    expect(screen.queryByText('消失的家庭群管理员')).not.toBeInTheDocument()
-    expect(screen.getByText('县城重新出发')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /消失的家庭群管理员/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /县城重新出发/ })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: '重置筛选' }))
-    expect(screen.getByText('消失的家庭群管理员')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /消失的家庭群管理员/ })).toBeInTheDocument()
+  })
+
+  it('shows five topic cards per page and pages through the rest', async () => {
+    render(<TopicDecisionPage service={serviceReturning(makeWorkspace(7))} />)
+
+    expect(await screen.findAllByTestId('candidate-card')).toHaveLength(5)
+    expect(screen.queryByRole('button', { name: /候选选题6/ })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: '下一组候选' }))
+    expect(screen.getAllByTestId('candidate-card')).toHaveLength(2)
+    expect(screen.getByRole('button', { name: /候选选题6/ })).toBeInTheDocument()
+  })
+
+  it('updates the analysis after selecting a topic card', async () => {
+    render(<TopicDecisionPage service={serviceReturning(makeWorkspace())} />)
+    const analysis = await screen.findByTestId('candidate-analysis')
+
+    expect(within(analysis).getByRole('heading', { name: '消失的家庭群管理员' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /县城重新出发/ }))
+    expect(within(analysis).getByRole('heading', { name: '县城重新出发' })).toBeInTheDocument()
+    expect(within(analysis).getByText('返乡程序员')).toBeInTheDocument()
   })
 
   it('keeps the previous workspace visible when rebuild fails', async () => {
@@ -172,12 +204,12 @@ describe('TopicDecisionPage', () => {
       rebuild: async () => Promise.reject(new Error('模型服务暂时不可用')),
     }
     render(<TopicDecisionPage service={service} />)
-    await screen.findByText('消失的家庭群管理员')
+    await screen.findByRole('button', { name: /消失的家庭群管理员/ })
 
     fireEvent.click(screen.getByRole('button', { name: '重新分析' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('模型服务暂时不可用')
-    expect(screen.getByText('消失的家庭群管理员')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /消失的家庭群管理员/ })).toBeInTheDocument()
   })
 
   it('shows raw boards and an empty candidate state before first rebuild', async () => {

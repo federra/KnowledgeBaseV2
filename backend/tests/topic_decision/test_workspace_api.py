@@ -207,8 +207,8 @@ def test_rebuild_writes_valid_cache_and_detects_source_changes(
         rebuild_response = test_client.post("/api/v1/topics/rebuild")
         source_path.write_text(
             source_path.read_text(encoding="utf-8").replace(
-                "演示作品：守住家庭边界",
-                "演示作品：守住新的家庭边界",
+                "边界之上",
+                "新的边界之上",
                 1,
             ),
             encoding="utf-8",
@@ -271,3 +271,61 @@ def test_failed_rebuild_preserves_previous_cache(
     assert failed_response.status_code == 502
     assert failed_response.json()["detail"]["previous_workspace_available"] is True
     assert cache_path.read_text(encoding="utf-8") == previous_cache
+
+
+def test_rebuild_hides_model_validation_details(
+    source_path: Path,
+    tmp_path: Path,
+) -> None:
+    from app.modules.topic_decision.router import get_topic_decision_service
+    from app.modules.topic_decision.service import TopicDecisionService
+
+    class InvalidAnalysisClient:
+        async def complete_json(
+            self,
+            request: StructuredCompletionRequest,
+        ) -> dict[str, object]:
+            facts = json.loads(request.user.split("输入事实：", 1)[1])
+            return {
+                "analyses": [
+                    {
+                        "record_id": fact["record_id"],
+                        "audience": "25—40岁女性",
+                        "primary_emotion": "共情",
+                        "secondary_emotion": "爽感",
+                        "mother_theme": "守护自己",
+                        "mother_theme_status": "热度上升",
+                        "core_conflict": "个人边界与家庭压力冲突",
+                        "narrative_mechanism": "公开反击",
+                        "reasoning": "标题与摘要共同呈现个人边界",
+                        "evidence_record_ids": [fact["record_id"]],
+                    }
+                    for fact in facts
+                ]
+            }
+
+    config = ResolvedAIConfig(
+        provider="openai_compatible",
+        base_url="https://example.com/v1",
+        model="test-model",
+        api_key=SecretStr("test-secret"),
+        timeout_seconds=60,
+        source="local",
+    )
+    service = TopicDecisionService(
+        source_path=source_path,
+        cache_path=tmp_path / "workspace.json",
+        config_provider=lambda: config,
+        llm_factory=lambda resolved: InvalidAnalysisClient(),
+    )
+    app.dependency_overrides[get_topic_decision_service] = lambda: service
+    test_client = TestClient(app)
+    try:
+        response = test_client.post("/api/v1/topics/rebuild")
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 502
+    detail = response.json()["detail"]
+    assert detail["message"] == "模型返回的结构化结果不符合契约，请重新分析"
+    assert "pydantic.dev" not in detail["message"]

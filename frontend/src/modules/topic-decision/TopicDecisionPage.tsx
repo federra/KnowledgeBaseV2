@@ -43,6 +43,8 @@ const saturationLabels: Record<SaturationLevel, string> = {
   high: '高',
 }
 
+const candidatesPerPage = 5
+
 export function TopicDecisionPage({ service = topicService }: TopicDecisionPageProps) {
   const [state, setState] = useState<PageState>({ status: 'loading' })
   const [rebuilding, setRebuilding] = useState(false)
@@ -103,8 +105,8 @@ export function TopicDecisionPage({ service = topicService }: TopicDecisionPageP
       </header>
 
       <div className={styles.flow} aria-label="任务流">
-        <span>查看原始榜单</span><b>→</b><span>识别情绪与母题</span><b>→</b>
-        <span className={styles.activeStep}>评估候选选题</span><b>→</b><span>人工决策</span>
+        <span>识别情绪</span><b>→</b><span>提炼母题</span><b>→</b>
+        <span className={styles.activeStep}>筛选候选</span><b>→</b><span>分析选题</span><b>→</b><span>查看证据</span>
       </div>
 
       {rebuildError && <div className={styles.errorBanner} role="alert">重新分析未完成：{rebuildError}。已保留上一次结果。</div>}
@@ -121,6 +123,7 @@ function TopicWorkspace({ data }: { data: TopicWorkspaceData }) {
   const [activeBoardType, setActiveBoardType] = useState(data.rankingBoards[0]?.boardType ?? '')
   const [filters, setFilters] = useState<Filters>(emptyFilters)
   const [selectedId, setSelectedId] = useState(data.selectedId)
+  const [candidatePage, setCandidatePage] = useState(0)
 
   const candidates = useMemo(() => data.candidates.filter((candidate) => (
     (!filters.audience || candidate.audience === filters.audience)
@@ -130,9 +133,21 @@ function TopicWorkspace({ data }: { data: TopicWorkspaceData }) {
     && (!filters.futureWindow || candidate.futureWindow === filters.futureWindow)
   )), [data.candidates, filters])
 
-  const selected = candidates.find((candidate) => candidate.id === selectedId) ?? candidates[0]
+  const candidatePageCount = Math.ceil(candidates.length / candidatesPerPage)
+  const currentCandidatePage = Math.min(candidatePage, Math.max(candidatePageCount - 1, 0))
+  const visibleCandidates = candidates.slice(
+    currentCandidatePage * candidatesPerPage,
+    (currentCandidatePage + 1) * candidatesPerPage,
+  )
+  const selected = visibleCandidates.find((candidate) => candidate.id === selectedId) ?? visibleCandidates[0]
   const activeBoard = data.rankingBoards.find((board) => board.boardType === activeBoardType)
     ?? data.rankingBoards[0]
+
+  function updateFilters(nextFilters: Filters) {
+    setFilters(nextFilters)
+    setCandidatePage(0)
+    setSelectedId(null)
+  }
 
   return (
     <div className={styles.workspace}>
@@ -147,61 +162,100 @@ function TopicWorkspace({ data }: { data: TopicWorkspaceData }) {
         </div>
       </div>
 
-      <section className={`${styles.section} surface`}>
-        <SectionHeading index="01" title="原始榜单" description="先查看系统实际读取的各类 TOP10，所有来源均可回查。" />
-        <RankingBoards boards={data.rankingBoards} activeBoard={activeBoard} onSelect={setActiveBoardType} />
-      </section>
+      <div className={styles.signalOverview}>
+        <SignalPanel index="01" kind="emotion" signals={data.signalSummaries} />
+        <SignalPanel index="02" kind="theme" signals={data.signalSummaries} />
+      </div>
 
       <section className={`${styles.section} surface`}>
-        <SectionHeading index="02" title="情绪与时代母题" description="AI 对榜单内容做结构化归类；热度由榜单排名积分归一化计算。" />
-        {data.signalSummaries.length > 0 ? (
-          <div className={styles.signalGrid}>
-            {data.signalSummaries.map((signal) => (
-              <article className={styles.signalCard} key={signal.key}>
-                <div className={styles.signalTopline}><span>{signal.audience}</span><b>{signal.primaryEmotion}</b></div>
-                <h3>{signal.motherTheme}</h3>
-                <div className={styles.heatPair}>
-                  <span>社会热度 {signal.socialHeat}</span>
-                  <span>内容热度 {signal.contentHeat}</span>
-                </div>
-                <p>样本 {signal.sampleCount} 条 · 社会原始分 {signal.rawSocialPoints} · 内容原始分 {signal.rawContentPoints}</p>
-              </article>
-            ))}
-          </div>
-        ) : <div className={styles.inlineEmpty}>尚未生成情绪与时代母题</div>}
-      </section>
-
-      <section className={`${styles.section} surface`}>
-        <SectionHeading index="03" title="候选选题评估" description="按人群、情绪、母题和市场状态筛选；每个指标都展示计算或推理依据。" />
-        <CandidateFilters candidates={data.candidates} filters={filters} onChange={setFilters} />
+        <SectionHeading index="03" title="候选选题" description="每次展示5个候选；可按人群、情绪、母题和市场状态筛选。" />
+        <CandidateFilters candidates={data.candidates} filters={filters} onChange={updateFilters} />
         {data.candidates.length === 0 ? (
           <div className={styles.inlineEmpty}><strong>尚未生成候选选题</strong><span>配置 AI 模型后点击“重新分析”。</span></div>
         ) : candidates.length === 0 ? (
-          <div className={styles.inlineEmpty}><strong>没有符合当前条件的选题</strong><button type="button" onClick={() => setFilters(emptyFilters)}>重置筛选</button></div>
+          <div className={styles.inlineEmpty}><strong>没有符合当前条件的选题</strong><button type="button" onClick={() => updateFilters(emptyFilters)}>重置筛选</button></div>
         ) : (
-          <div className={styles.candidateLayout}>
+          <>
             <div className={styles.candidateList} aria-label="候选选题列表">
-              {candidates.map((candidate, index) => (
+              {visibleCandidates.map((candidate, index) => (
                 <button
+                  aria-pressed={candidate.id === selected?.id}
                   className={candidate.id === selected?.id ? styles.selectedCandidate : styles.candidate}
+                  data-testid="candidate-card"
                   key={candidate.id}
                   onClick={() => setSelectedId(candidate.id)}
                   type="button"
                 >
-                  <span className={styles.candidateRank}>{String(index + 1).padStart(2, '0')}</span>
-                  <span className={styles.candidateCopy}>
-                    <strong>{candidate.title}</strong>
-                    <small>{candidate.audience} · {candidate.primaryEmotion} · {candidate.motherTheme}</small>
+                  <span className={styles.candidateTopline}>
+                    <b>{String(currentCandidatePage * candidatesPerPage + index + 1).padStart(2, '0')}</b>
+                    <em>优先级 {candidate.priorityScore}</em>
                   </span>
-                  <span className={styles.priority}>{candidate.priorityScore}</span>
+                  <strong className={styles.candidateTitle}>{candidate.title}</strong>
+                  <span className={styles.candidateTags}><i>{candidate.audience}</i><i>{candidate.primaryEmotion}</i></span>
+                  <span className={styles.candidateTheme}>母题 · {candidate.motherTheme}</span>
+                  <span className={styles.candidateMeta}>饱和度 {saturationLabels[candidate.saturationLevel]} · {candidate.futureWindow}</span>
                 </button>
               ))}
             </div>
-            {selected && <CandidateDetail candidate={selected} />}
-          </div>
+            {candidatePageCount > 1 && (
+              <div className={styles.pagination}>
+                <button className="secondary-button" disabled={currentCandidatePage === 0} onClick={() => setCandidatePage(currentCandidatePage - 1)} type="button">上一组候选</button>
+                <span>第 {currentCandidatePage + 1} / {candidatePageCount} 组</span>
+                <button className="secondary-button" disabled={currentCandidatePage === candidatePageCount - 1} onClick={() => setCandidatePage(currentCandidatePage + 1)} type="button">下一组候选</button>
+              </div>
+            )}
+          </>
         )}
       </section>
+
+      {selected && (
+        <section className={`${styles.section} surface`}>
+          <SectionHeading index="04" title="选题分析" description="选中候选卡后，在这里查看故事结构、指标口径和正反证据。" />
+          <CandidateDetail candidate={selected} />
+        </section>
+      )}
+
+      <section className={`${styles.section} surface`}>
+        <SectionHeading index="05" title="原始榜单与来源" description="回看系统实际读取的各类 TOP10，核对候选结论的原始事实。" />
+        <RankingBoards boards={data.rankingBoards} activeBoard={activeBoard} onSelect={setActiveBoardType} />
+      </section>
     </div>
+  )
+}
+
+function SignalPanel({
+  index,
+  kind,
+  signals,
+}: {
+  index: string
+  kind: 'emotion' | 'theme'
+  signals: TopicWorkspaceData['signalSummaries']
+}) {
+  const isEmotion = kind === 'emotion'
+  return (
+    <section className={`${styles.section} surface`}>
+      <SectionHeading
+        index={index}
+        title={isEmotion ? '情绪信号' : '时代母题'}
+        description={isEmotion ? '观察用户当下最强烈的情绪需求。' : '观察情绪背后反复出现的社会命题。'}
+      />
+      {signals.length > 0 ? (
+        <div className={styles.signalGrid}>
+          {signals.map((signal) => (
+            <article className={styles.signalCard} key={`${kind}-${signal.key}`}>
+              <div className={styles.signalTopline}><span>{signal.audience}</span><b>{signal.sampleCount}条证据</b></div>
+              <h3>{isEmotion ? signal.primaryEmotion : signal.motherTheme}</h3>
+              <p className={styles.signalRelation}>{isEmotion ? `关联母题：${signal.motherTheme}` : `关联情绪：${signal.primaryEmotion}`}</p>
+              <div className={styles.heatPair}>
+                <span>社会热度 {signal.socialHeat}</span>
+                <span>内容热度 {signal.contentHeat}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : <div className={styles.inlineEmpty}>{isEmotion ? '尚未生成情绪信号' : '尚未生成时代母题'}</div>}
+    </section>
   )
 }
 
@@ -286,10 +340,14 @@ function FilterSelect({ label, value, values, onChange }: { label: string; value
 
 function CandidateDetail({ candidate }: { candidate: TopicCandidate }) {
   return (
-    <article className={styles.detailPanel}>
+    <article className={styles.detailPanel} data-testid="candidate-analysis">
       <div className={styles.detailHeader}>
-        <div><span>优先级评分</span><strong>{candidate.priorityScore}</strong></div>
-        <p>服务人群：{candidate.audience}<br />核心情绪：{candidate.primaryEmotion}{candidate.secondaryEmotion ? ` / ${candidate.secondaryEmotion}` : ''}<br />时代母题：{candidate.motherTheme}</p>
+        <div className={styles.detailTitle}>
+          <span>当前分析选题</span>
+          <h3>{candidate.title}</h3>
+          <p>服务人群：{candidate.audience} · 核心情绪：{candidate.primaryEmotion}{candidate.secondaryEmotion ? ` / ${candidate.secondaryEmotion}` : ''} · 时代母题：{candidate.motherTheme}</p>
+        </div>
+        <div className={styles.detailScore}><span>优先级评分</span><strong>{candidate.priorityScore}</strong></div>
       </div>
 
       <div className={styles.storyGrid}>
